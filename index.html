@@ -451,9 +451,9 @@
 </div>
 </footer>
 <script>
-/* Phone menu bar: built from the section headings, so new sections appear automatically. */
+/* Section menus: built from the section headings, so new sections appear automatically. */
 (function () {
-  var phone = window.matchMedia('(max-width: 700px)');
+  var phone = window.matchMedia('(max-width: 1099px)');
   var sections = [].slice.call(document.querySelectorAll('main section[id]'));
   if (!sections.length) return;
   var bar = document.createElement('div');
@@ -472,6 +472,33 @@
     return { section: section, link: a, text: (number + ' ' + title).trim() };
   });
   document.body.appendChild(bar);
+
+  /* Wide screens: the index in the left margin, coloured like the section behind it. */
+  var side = document.createElement('nav');
+  side.setAttribute('aria-label', 'Sections');
+  side.className = 'paper sideindex';
+  var sideLinks = items.map(function (i) {
+    var a = i.link.cloneNode(true);
+    a.removeAttribute('aria-current');
+    if (i.section.id === 'ideas') a.lastChild.textContent = 'Ideas';
+    side.appendChild(a);
+    return a;
+  });
+  document.body.appendChild(side);
+  function updateSide() {
+    var here = -1, behind = 'paper', middle = window.innerHeight / 2;
+    items.forEach(function (i, n) {
+      var box = i.section.getBoundingClientRect();
+      if (box.top < window.innerHeight / 3) here = n;
+      if (box.top <= middle && box.bottom > middle) behind = i.section.classList[0];
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) here = items.length - 1;
+    sideLinks.forEach(function (a, n) { if (n === here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    side.className = behind + ' sideindex' + (window.scrollY > 120 ? ' show' : '');
+  }
+  window.addEventListener('scroll', updateSide, { passive: true });
+  window.addEventListener('resize', updateSide);
+  updateSide();
 
   var last = window.scrollY, up = 0, quietUntil = 0;
   function open(yes) { list.hidden = !yes; button.setAttribute('aria-expanded', yes); }
