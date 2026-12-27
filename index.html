@@ -450,5 +450,54 @@
 <span><a href="https://www.linkedin.com/in/dieter-zinnbauer-29095a4b/">LinkedIn</a> · <a href="https://ssrn.com/author=1588618">SSRN</a> · <a href="https://scholar.google.com/citations?user=TstMA2QAAAAJ">Google Scholar</a> · <a href="https://medium.com/@dzinnbauer">Medium</a> · <a href="https://ambient-accountability.org">ambient-accountability.org</a></span>
 </div>
 </footer>
+<script>
+/* Phone menu bar: built from the section headings, so new sections appear automatically. */
+(function () {
+  var phone = window.matchMedia('(max-width: 700px)');
+  var sections = [].slice.call(document.querySelectorAll('main section[id]'));
+  if (!sections.length) return;
+  var bar = document.createElement('div');
+  bar.className = 'paper quickbar';
+  bar.innerHTML = '<div class="row"><a class="home" href="#">Dieter Zinnbauer</a><button type="button" aria-expanded="false" aria-controls="quicklist"><span></span><span aria-hidden="true">\u25be</span></button></div><ul id="quicklist" hidden></ul>';
+  var button = bar.querySelector('button'), label = button.querySelector('span'), list = bar.querySelector('ul');
+  var items = sections.map(function (section) {
+    var h = section.querySelector('h2'), n = h.querySelector('.number');
+    var number = n ? n.textContent : '';
+    var short = { work: 'Strategy / innovation work', learning: 'Learning / training', contact: 'Contact' };
+    var title = short[section.id] || h.textContent.replace(number, '').trim();
+    var li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b');
+    a.href = '#' + section.id; b.textContent = number;
+    a.appendChild(b); a.appendChild(document.createTextNode(title));
+    li.appendChild(a); list.appendChild(li);
+    return { section: section, link: a, text: (number + ' ' + title).trim() };
+  });
+  document.body.appendChild(bar);
+
+  var last = window.scrollY, up = 0, quietUntil = 0;
+  function open(yes) { list.hidden = !yes; button.setAttribute('aria-expanded', yes); }
+  function hide() { open(false); bar.classList.remove('show'); up = 0; }
+  function current() {
+    var found = null;
+    items.forEach(function (i) { i.link.removeAttribute('aria-current'); if (i.section.getBoundingClientRect().top < window.innerHeight / 3) found = i; });
+    if (found) found.link.setAttribute('aria-current', 'true');
+    label.textContent = found ? found.text : 'Sections';
+  }
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY, step = y - last; last = y;
+    if (!phone.matches || Date.now() < quietUntil) return;
+    if (y < 300) { hide(); return; }
+    if (!list.hidden) return;
+    if (step > 0) { hide(); return; }
+    up -= step;
+    if (up > 12) { current(); bar.classList.add('show'); }
+  }, { passive: true });
+  button.addEventListener('click', function () { current(); open(list.hidden); });
+  bar.addEventListener('click', function (e) {
+    if (e.target.closest('a')) { quietUntil = Date.now() + 1200; hide(); }
+  });
+  document.addEventListener('click', function (e) { if (!bar.contains(e.target)) open(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !list.hidden) { open(false); button.focus(); } });
+})();
+</script>
 </body>
 </html>
